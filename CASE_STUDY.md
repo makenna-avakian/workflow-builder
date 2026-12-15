@@ -2,14 +2,12 @@
 
 *Turning long, ambiguous rules into branching workflows people can trust*
 
-**Role:** [PLACEHOLDER: your role in one line, e.g. "Solo: product, UX and front-end engineering"]
-**Timeline:** [PLACEHOLDER: real duration and when, e.g. "4 weekends, Month YYYY"]
+**Role:** Solo, end to end: product, UX and front-end engineering. Modeled on a real-world problem I work on.
+**Timeline:** December 2026 · built with AI-assisted development
 **Links:** [Live demo](https://makenna-avakian.github.io/workflow-builder/) (click **Start the guided demo**; it takes a few minutes) · [Storybook](https://makenna-avakian.github.io/workflow-builder/storybook/) · [Code](https://github.com/makenna-avakian/workflow-builder)
-**Reading time:** about 7 minutes (tables skim fast). The TL;DR is enough for a first pass.
+**Reading time:** about 6 minutes. The TL;DR is enough for a first pass.
 
-> **Draft note:** This is a working draft. Everything in `[PLACEHOLDER]` brackets is where my
-> own experience, research or numbers belong. Branchling is a fictional product built as a
-> clean-room portfolio piece; the regulations in it are invented.
+> Branchling is a fictional product built as a clean-room portfolio piece; the regulations in it are invented.
 
 ---
 
@@ -32,36 +30,31 @@ a model (no API key can live on a static site), so the demo shows the *review ex
 model quality. The code also includes an optional live-model path (an example backend that calls
 Claude), which isn't part of the public demo.
 
-[PLACEHOLDER: one sentence on the outcome or your biggest takeaway, e.g. what changed in your
-thinking about human review of AI output. Fill this in last.]
+**My biggest takeaway:** building software isn't the hard part anymore; deciding what's worth
+building is. We can generate a thousand features, but if a customer won't get value from them,
+they're just wasted tokens.
 
 ---
 
 ## The problem
 
-**Compliance rules are long and ambiguous.** A single ordinance can mix definitions,
-thresholds ("four or more cubic yards per week"), exemptions, deadlines and vague language
-("adequate space", "substantial change in ownership"). Someone has to translate that into
-questions a business owner can answer.
+**Rules are long, ambiguous and full of branches.** A single ordinance can mix thresholds
+("four or more cubic yards per week"), exemptions, deadlines and vague language ("adequate
+space"). Most form tools are a straight line of pages, so rules like *"under the threshold you can
+opt in; if you serve food, there's an organics step"* become one giant form full of "skip if not
+applicable", or a pile of separate forms. The same pattern shows up anywhere rules decide what to
+ask: benefits eligibility, permits, payer coverage criteria, patient intake.
 
-**Standard linear wizards can't express the logic.** Most form tools are a straight line of
-pages, maybe with "show this field if…". Rules like *"if you're under the threshold you can opt
-in; if you serve food, there's an organics step; if you have 50+ employees, name a coordinator"*
-turn linear forms into either one giant form full of "skip if not applicable" or a pile of
-separate forms.
+**Building these by hand is slow and fragile.** Every branch is a chance for a dead end, an
+unreachable step or a loop. And once it ships, nobody can easily answer *"why does the form ask
+this?"*, because the link back to the rule lives in someone's head.
 
-**The pattern isn't unique to city ordinances.** Anywhere rules decide what to ask (benefits
-eligibility, permit applications, payer coverage criteria, patient intake) someone is hand-translating
-dense policy into a branching form, and someone else later has to ask "why does it ask this?".
-
-**Building workflows by hand is slow and error-prone.** Each branch is a chance to create a path
-that dead-ends, a step nobody can reach, or a loop. And once it's built, nobody can easily answer
-*"why does the form ask this?"*, because the link back to the rule lives in someone's head.
-
-[PLACEHOLDER: 2–3 sentences from your own experience where turning rules or requirements into
-software went wrong or took too long. A strong answer names the situation, what broke (a missed
-edge case, a rework cycle, an audit question nobody could answer) and what it cost. Keep it
-non-confidential and don't name the employer.]
+**I've seen what this costs.** At work, customers asked us to customize a workflow that had
+been built as a rigid, linear process. Each customization touched parts of the system nobody had
+changed since it was first built, and things broke in places we didn't expect. We came close to
+losing one of our biggest customers, and had to earn back their goodwill. Branchling is my answer
+to that: workflows that are flexible by design, with a health check that catches breakage before
+customers do.
 
 ## Who it's for
 
@@ -71,10 +64,12 @@ non-confidential and don't name the employer.]
 | **End user** (business owner filling the form) | Answer only what applies to them, in plain language, and know when they're done | Long forms full of irrelevant questions, legal jargon, unclear outcomes |
 | *Secondary:* reviewer / legal | Spot-check that the workflow matches the rule | No traceability from question to clause |
 
-[PLACEHOLDER: how you know this, honestly. Either "I talked to N people who build forms for
-regulated processes; the top pain was…" or "These are assumptions; the first thing I'd do is
-interview 5 compliance admins to test X." Both are fine; saying it's an assumption is better
-than implying research you didn't do.]
+**Where this comes from:** working directly with customers. The biggest lesson is how wide the
+range of technical comfort is, from people who are practically AI-native to people who need help
+with the most basic features. We can build almost anything with AI now; the value (and the
+revenue) comes from stepping into an unfamiliar user's shoes. That's why Branchling explains every
+branch in plain words, flags uncertainty instead of hiding it, and walks first-time visitors
+through a guided demo.
 
 ## Key decisions and tradeoffs
 
@@ -87,15 +82,11 @@ default route, rather than pages with show/hide conditions.
 which field is visible. A graph also lets an outcome end the workflow early ("you're not
 covered, thanks for checking!"), which is a big deal for end users.
 
-**Tradeoff:** Graphs can be broken in ways lines can't (dead ends, unreachable steps, loops). So
-the graph shipped together with a **health check** that runs on every edit and explains problems
-in plain language with a jump-to-step button, plus a **live preview** to feel the result. I
-chose "first matching rule wins" over a more expressive rules engine because it's predictable and
-easy to explain in the UI ("branches are checked top to bottom"). For non-technical admins, each
-branch also reads back as an **"In plain words"** sentence.
-
-[PLACEHOLDER: one thing you'd do differently and why, e.g. "I'd test a visual graph canvas
-against the list editor; I chose the list because…"]
+**Tradeoff:** Graphs can break in ways lines can't (dead ends, unreachable steps, loops), so the
+graph shipped with a **health check** that runs on every edit and explains problems in plain
+language, plus a **live preview**. I chose "first matching branch wins" over a more expressive
+rules engine because it's predictable and easy to explain, and each branch reads back as an
+**"In plain words"** sentence for non-technical admins.
 
 ### 2. AI drafts; humans approve every item
 
@@ -107,54 +98,40 @@ builder" button stays disabled until every item has a decision.
 review fast and decisions meaningful, and keeping the human as the approver keeps accountability
 where it belongs.
 
-**Tradeoff:** Item-by-item review is slower than "accept all". I added a **bulk accept that only
-covers high-confidence, unflagged items** (with one-click undo), so reviewers spend their attention
-on the uncertain ones. The risk is rubber-stamping, so it's a metric to watch (see below), not just
-a convenience. Rejecting a step can break routes to it, so the review screen shows an **"If you sent it
-now…" health check** to make that consequence visible before sending.
+**Tradeoff:** Item-by-item review is slower than "accept all". A **bulk accept for
+high-confidence, unflagged items only** (with undo) keeps attention on the uncertain ones, and
+rubber-stamping becomes a metric to watch. An **"If you sent it now…" health check** shows what
+a rejection would break before anything is sent.
 
 ### 3. Clause traceability and explicit uncertainty build trust
 
-**Decision:** The app splits the regulation into clauses with stable ids *before* the AI sees it.
-The model may only cite those ids; anything citing a clause that doesn't exist is dropped. Every
-item shows its source clauses, and clicking it highlights them in the original text. Confidence
-is shown as high / medium / low, and items the model is unsure about get a separate
-**Needs review** state with the model's explanation of exactly what a human must decide
+**Decision:** The regulation is split into clauses with stable ids *before* the AI sees it. The
+model may only cite those ids, and anything citing a clause that doesn't exist is dropped. Every
+item shows its source, and clicking it highlights the clause. Confidence (high / medium / low) is
+kept separate from a **Needs review** flag that says exactly what a human must decide
 (e.g. *"'adequate space' is never defined"*).
 
-**Why:** Reviewers trust what they can verify. Traceability turns "do I believe the AI?" into
-"does this match § 6(a)?", which is a much easier question, and the links travel into the
-builder so "why does the form ask this?" still has an answer months later. Separating *confidence* from
-*uncertainty notes* matters: a model can be fairly sure of its interpretation while the text
-itself is ambiguous, and the reviewer should hear about both.
+**Why:** Reviewers trust what they can verify, and the links travel into the builder, so "why does
+the form ask this?" still has an answer months later. A model can be confident in its reading
+while the text itself is ambiguous; the reviewer should hear about both.
 
-**Tradeoff:** Clause splitting is rule-based (§ headings and (a)/(b) sub-clauses, with a paragraph
-fallback), so oddly formatted documents get coarser clauses. That's acceptable for a first version
-because it's deterministic and testable.
+**Tradeoff:** Clause splitting is rule-based, so oddly formatted documents get coarser clauses.
+For a first version, deterministic and testable wins.
 
-### 4. A demo-mode provider, so the public demo is safe
+### 4. A demo mode, so the public site is safe
 
-**Decision:** Drafting goes through a `DraftProvider` interface. The public site uses a
-`SampleDraftProvider` that streams pre-written drafts for bundled sample regulations and is
-clearly labelled "Sample AI draft (demo mode)". A second `AnthropicDraftProvider` calls a
-backend you run yourself; the API key never touches the browser.
-
-**Why:** A static site can't keep a secret, and a portfolio demo shouldn't spend someone's API
-credits or send pasted text anywhere. Demo mode still exercises every UI state (streaming,
-needs-review, errors, cancel), and swapping in a real model is a config change, not a rewrite.
-
-**Tradeoff:** Demo mode can't draft arbitrary text (it says so with a friendly error), and because
-I wrote the drafts myself they show the *experience* of AI drafting, not model quality. That needs
-its own evaluation (see "What I'd do next").
+Drafting goes through a provider interface. The public site uses clearly labelled sample drafts;
+a live-model provider calls a backend you run yourself, so no API key ever reaches the browser.
+Demo mode still exercises every state (streaming, needs review, errors, cancel), and switching to
+a real model is a config change, not a rewrite. The trade-off: it shows the *experience* of AI
+drafting, not model quality, which needs its own evaluation (see "What I'd do next").
 
 ### 5. Accessibility as a requirement, not a polish pass
 
-Keyboard-first controls, visible focus, labelled inputs, status announced via `aria-live`,
-confidence and severity shown with text and shape (never color alone), contrast-checked tokens,
-and Storybook's a11y addon on every component. For a form that business owners must complete,
-accessibility is a completion-rate issue, not just compliance.
-[PLACEHOLDER: what you actually tested by hand, e.g. "Completed the demo keyboard-only and with
-VoiceOver on macOS; found and fixed X." If you haven't yet, delete this line rather than claim it.]
+Keyboard-first controls, visible focus, labelled inputs, live status announcements, and
+confidence shown with text and shape, never color alone. For a form business owners must finish,
+accessibility is a completion-rate issue, not just compliance. I tested the full demo
+keyboard-only, start to finish.
 
 ### What I deliberately left out
 
@@ -182,15 +159,10 @@ if it stays correct, so it's paired with a correctness guardrail.
 | **Time to build a workflow** (rule received → published) | The core promise | Timestamps for draft started, review finished, first publish; compare against a hand-built baseline | Clearly lower than the baseline |
 | **% of AI items accepted unedited, by confidence band** | Draft quality and calibration in one view | Review decisions per item, sliced by band and by "needs review" flag | High band accepted far more often than low; flagged items edited or rejected more |
 | **Form completion rate** (end users) | Branching should mean fewer irrelevant questions and fewer drop-offs | Starts vs. finishes per workflow; drop-off by step | Higher than the linear form it replaces |
-| Health-check errors at publish | Proxy for correctness of hand edits | Count of errors/warnings when publishing | Near zero |
-| Time to answer "why is this question here?" | Value of traceability for audits | Usability test task | Seconds, not a search through the source |
 
 **Guardrails:** share of published workflows later corrected because of a wrong rule
 interpretation (should not rise as speed improves), and time spent per reviewed item (a sharp
 drop suggests rubber-stamping).
-
-[PLACEHOLDER: optional. If you want numeric targets, add one or two you can defend (e.g. a
-baseline you've seen for building a form by hand) rather than filling every row.]
 
 ## What I'd do next
 
@@ -201,14 +173,19 @@ baseline you've seen for building a form by hand) rather than filling every row.
 - **Computed values and date-aware rules** (fees by tier, "within 60 days of expiration"),
   which the AI currently flags as uncertain.
 - **Visual graph view** alongside the list editor for larger workflows.
-- **Usability testing** with [PLACEHOLDER: who] on the review flow.
+- **Usability testing on the review flow:** 3–5 compliance admins first, then a select group of
+  premier customers. Review the feedback, then roll out in phases.
 
 ## What I learned
 
-[PLACEHOLDER: 3–5 honest reflections, one or two sentences each. Strong ones show a decision
-that changed: "I started with X, noticed Y, switched to Z." Prompts: scoping the AI to drafting
-only; designing for uncertainty (confidence vs. "needs review"); what the health check taught you
-about where admins make mistakes; what you cut and why; working as PM + designer + engineer.]
+- **The first 10 seconds decide everything.** A senior PM review showed the app opened straight
+  into the builder with no explanation, so the headline feature sat behind a tab nobody would
+  click. I added a welcome panel and a guided demo. A feature people can't find might as well not
+  exist.
+- **Scope the AI to drafting, and let people decide.** Limiting the model to proposing small
+  items, each traced to a clause and approved by a person, changed the reviewer's question from
+  "do I trust the AI?" to "does this match § 6(a)?" That's what made AI feel trustworthy here
+  instead of risky.
 
 ## Appendix: how it's built
 
