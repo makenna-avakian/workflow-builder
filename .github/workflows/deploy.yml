@@ -1,0 +1,73 @@
+name: Deploy to GitHub Pages
+
+# Builds the Vite app to the Pages root and Storybook into /storybook, then
+# publishes both as one Pages artifact.
+#   App:       https://makenna-avakian.github.io/workflow-builder/
+#   Storybook: https://makenna-avakian.github.io/workflow-builder/storybook/
+# One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  STORYBOOK_DISABLE_TELEMETRY: 1
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one deployment at a time; don't cancel a deploy that's already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Test
+        run: npm test
+
+      - name: Build app
+        env:
+          # Project page lives at /<repo>/ (here: /workflow-builder/).
+          # For a custom domain or a <user>.github.io repo, set this to "/".
+          VITE_BASE: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - name: Build Storybook into dist/storybook
+        run: npx storybook build --quiet --output-dir dist/storybook
+
+      - name: Add SPA-friendly 404 and disable Jekyll
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

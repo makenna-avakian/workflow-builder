@@ -1,0 +1,103 @@
+.validation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.validation-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.validation-panel__heading {
+  font-size: var(--text-lg);
+}
+.validation-panel__counts {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+.validation-panel__healthy {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-weight: 600;
+}
+.validation-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.validation-panel__item {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  border: 1px solid currentColor;
+}
+.validation-panel__item p {
+  color: var(--color-text);
+}
+.validation-panel__item--error {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+.validation-panel__item--warning {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+.validation-panel__item--info {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+}
+.validation-panel__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: var(--text-xs);
+}
+/* Icon glyph contrasts with its colored disc. */
+.validation-panel__icon {
+  color: var(--color-surface);
+}
+.validation-panel__item--error .validation-panel__icon {
+  background: var(--color-danger);
+}
+.validation-panel__item--warning .validation-panel__icon {
+  background: var(--color-warning);
+}
+.validation-panel__item--info .validation-panel__icon {
+  background: var(--color-info);
+}
+.validation-panel__label {
+  color: inherit;
+}
+.validation-panel__item--error .validation-panel__label {
+  color: var(--color-danger);
+}
+.validation-panel__item--warning .validation-panel__label {
+  color: var(--color-warning);
+}
+.validation-panel__item--info .validation-panel__label {
+  color: var(--color-info);
+}
+.validation-panel__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.validation-panel__go {
+  color: var(--color-text);
+}
