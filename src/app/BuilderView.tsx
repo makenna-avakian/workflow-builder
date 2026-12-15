@@ -180,7 +180,7 @@ export function BuilderView({ workflow, onChange, saveMessage }: BuilderViewProp
           )}
         </section>
 
-        <aside className="builder__preview" aria-label="Preview">
+        <aside id="preview" tabIndex={-1} className="builder__preview" aria-label="Live preview: fill it out as an applicant">
           <WizardPreview workflow={workflow} onActiveStepChange={onActiveStepChange} />
         </aside>
       </div>

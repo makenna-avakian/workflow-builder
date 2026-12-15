@@ -150,7 +150,7 @@ export function ConditionBuilder({ group, onChange, fields, legend = 'When…' }
               )}
               <div className="condition-builder__controls">
                 <label className="visually-hidden" htmlFor={`${rowId}-field`}>
-                  Field to check
+                  Question to check
                 </label>
                 <select
                   id={`${rowId}-field`}
@@ -159,12 +159,12 @@ export function ConditionBuilder({ group, onChange, fields, legend = 'When…' }
                   aria-invalid={!field}
                   onChange={(e) => changeField(index, e.target.value)}
                 >
-                  {!field && <option value="">(missing field)</option>}
+                  {!field && <option value="">(removed question)</option>}
                   {[...byStep.entries()].map(([stepTitle, stepFields]) => (
                     <optgroup key={stepTitle} label={stepTitle}>
                       {stepFields.map((f) => (
                         <option key={f.id} value={f.id}>
-                          {f.label || 'Untitled field'}
+                          {f.label || 'Untitled question'}
                         </option>
                       ))}
                     </optgroup>
@@ -216,7 +216,7 @@ export function ConditionBuilder({ group, onChange, fields, legend = 'When…' }
       <button type="button" className="btn btn--small" onClick={addCondition} disabled={fields.length === 0}>
         + Add condition
       </button>
-      {fields.length === 0 && <p className="hint">Add a field first. Conditions check answers to fields.</p>}
+      {fields.length === 0 && <p className="hint">Add a question first. Branches decide where to go based on the answers.</p>}
     </fieldset>
   );
 }

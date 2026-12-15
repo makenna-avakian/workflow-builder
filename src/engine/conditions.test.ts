@@ -82,7 +82,7 @@ describe('describeGroup', () => {
       }),
     ]);
     const text = describeGroup({ match: 'all', conditions: [cond('emp', 'gte', 50), cond('kind', 'equals', 'g')] }, indexFields(wf));
-    expect(text).toBe('Employees is at least 50 and Kind is “Grocery”');
+    expect(text).toBe('“Employees” is at least 50 and “Kind” is “Grocery”');
   });
 });
 

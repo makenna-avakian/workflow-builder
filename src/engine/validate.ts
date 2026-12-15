@@ -155,7 +155,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
   }
   for (const [fieldId, owners] of fieldOwners) {
     if (owners.length > 1) {
-      push({ code: 'duplicate-field-id', severity: 'error', message: `The field id “${fieldId}” is used more than once.`, stepIds: owners, fieldId });
+      push({ code: 'duplicate-field-id', severity: 'error', message: `Two or more questions share the id “${fieldId}”. Ids must be unique.`, stepIds: owners, fieldId });
     }
   }
 
@@ -172,8 +172,8 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           code: 'broken-link',
           severity: 'error',
           message: rule
-            ? `A rule in ${titleOf(step.id)} points to a step that no longer exists.`
-            : `The default route from ${titleOf(step.id)} points to a step that no longer exists.`,
+            ? `A branch in ${titleOf(step.id)} goes to a step that isn’t in this workflow (it was deleted, or not accepted in review). Pick another step.`
+            : `The “otherwise” route from ${titleOf(step.id)} goes to a step that isn’t in this workflow (it was deleted, or not accepted in review). Pick another step.`,
           stepIds: [step.id],
           ruleId: rule?.id,
         });
@@ -187,14 +187,14 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         push({
           code: 'dead-end',
           severity: 'error',
-          message: `${titleOf(step.id)} is a dead end: there’s no rule or default route out of it.`,
+          message: `${titleOf(step.id)} is a dead end: there’s no branch or “otherwise” route out of it. Choose where people go next.`,
           stepIds: [step.id],
         });
       } else {
         push({
           code: 'possible-dead-end',
           severity: 'warning',
-          message: `${titleOf(step.id)} has no default route. If none of its rules match, people get stuck.`,
+          message: `${titleOf(step.id)} has no “otherwise” route. If none of its branches match, people get stuck.`,
           stepIds: [step.id],
         });
       }
@@ -208,7 +208,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         push({
           code: 'select-without-options',
           severity: 'warning',
-          message: `“${field.label || 'Untitled field'}” is a dropdown with no options.`,
+          message: `“${field.label || 'Untitled question'}” is a dropdown with no options to choose from.`,
           stepIds: [step.id],
           fieldId: field.id,
         });
@@ -224,7 +224,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         push({
           code: 'unreachable',
           severity: 'warning',
-          message: `${titleOf(step.id)} can’t be reached from the first step, so nobody will ever see it.`,
+          message: `${titleOf(step.id)} can’t be reached from the first step, so nobody will ever see it. Route a branch to it, or delete it.`,
           stepIds: [step.id],
         });
       }
@@ -243,14 +243,22 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
   }
 
   // Steps that can never finish (every path ends in a dead end or a loop).
+  // A broken link is already reported on its own and is fixed by re-pointing
+  // it, so treat it as "might finish" rather than cascading a "nobody can
+  // finish" error onto every step upstream of it (noisy mid-review, when
+  // not-yet-accepted steps look like missing ones).
   const byId = new Map(workflow.steps.map((s) => [s.id, s] as const));
+  const hasBrokenLink = (step: Step) =>
+    [...step.rules.map((r) => r.goTo), ...(step.defaultNext ? [step.defaultNext] : [])].some(
+      (t) => t.kind === 'step' && !existing.has(t.stepId),
+    );
   const finishes = new Set<string>();
   let changed = true;
   while (changed) {
     changed = false;
     for (const step of workflow.steps) {
       if (finishes.has(step.id)) continue;
-      if (canEnd(step) || outgoingStepIds(step, existing).some((id) => finishes.has(id))) {
+      if (canEnd(step) || hasBrokenLink(step) || outgoingStepIds(step, existing).some((id) => finishes.has(id))) {
         finishes.add(step.id);
         changed = true;
       }
@@ -262,7 +270,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
       push({
         code: 'no-exit',
         severity: 'error',
-        message: `Every path from ${titleOf(step.id)} ends in a dead end or a loop, so nobody can finish.`,
+        message: `Every path from ${titleOf(step.id)} ends in a dead end or a loop, so nobody can finish. Make sure at least one route leads to “Finish the workflow”.`,
         stepIds: [step.id],
       });
     }
@@ -277,7 +285,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         push({
           code: 'empty-rule',
           severity: 'warning',
-          message: `A rule in ${titleOf(step.id)} has no conditions, so it always matches and later rules never run.`,
+          message: `A branch in ${titleOf(step.id)} has no conditions, so it always matches and the branches below it never run.`,
           stepIds: [step.id],
           ruleId: rule.id,
         });
@@ -288,7 +296,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           push({
             code: 'unknown-field',
             severity: 'error',
-            message: `A rule in ${titleOf(step.id)} checks a field that doesn’t exist anymore.`,
+            message: `A branch in ${titleOf(step.id)} checks a question that’s been removed. Pick a different question or remove the condition.`,
             stepIds: [step.id],
             ruleId: rule.id,
             fieldId: condition.fieldId,
@@ -300,7 +308,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           push({
             code: 'field-not-yet-answered',
             severity: 'warning',
-            message: `A rule in ${titleOf(step.id)} checks “${found.field.label}”, which is only asked later (or on another branch). It will be blank here.`,
+            message: `A branch in ${titleOf(step.id)} checks “${found.field.label}”, which is only asked later (or on another path). It will always be blank here.`,
             stepIds: [step.id, found.stepId],
             ruleId: rule.id,
             fieldId: condition.fieldId,
@@ -310,7 +318,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           push({
             code: 'operator-mismatch',
             severity: 'error',
-            message: `A rule in ${titleOf(step.id)} uses a comparison that doesn’t fit the “${found.field.label}” field.`,
+            message: `A branch in ${titleOf(step.id)} uses a comparison that doesn’t fit the “${found.field.label}” question’s answer type.`,
             stepIds: [step.id],
             ruleId: rule.id,
             fieldId: condition.fieldId,
@@ -320,7 +328,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           push({
             code: 'incomplete-condition',
             severity: 'warning',
-            message: `A rule in ${titleOf(step.id)} compares “${found.field.label}” to… nothing yet. Add a value.`,
+            message: `A branch in ${titleOf(step.id)} compares “${found.field.label}” to… nothing yet. Add a value.`,
             stepIds: [step.id],
             ruleId: rule.id,
             fieldId: condition.fieldId,

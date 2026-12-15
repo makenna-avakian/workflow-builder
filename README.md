@@ -26,6 +26,20 @@ Branchling is a portfolio prototype with two layers:
 
 <!-- [PLACEHOLDER: add a screenshot or short GIF of the review flow, e.g. docs/branchling-demo.gif] -->
 
+## Try it in a few minutes
+
+Open the [live app](https://makenna-avakian.github.io/workflow-builder/) and click **Start the guided demo**:
+
+1. **Draft.** Pick the Maple Hollow recycling ordinance and press **Draft my workflow**.
+2. **Review.** Use **Accept all high-confidence**, then work through the flagged items. Click **Show in source**
+   to see the clause behind any item, and watch the "If you sent it now…" check react when you reject a step.
+3. **Build.** Send the accepted items to the builder. Open **Where this came from** on a step, and read a
+   branch's **In plain words** summary.
+4. **Fill it out.** Click **Try it as an applicant** and answer as a small office, then as a large restaurant.
+   Different answers take different paths.
+
+Hiring for product? The [case study](./CASE_STUDY.md) covers the problem, decisions, trade-offs, risks and metrics.
+
 ## How it flows
 
 ```mermaid
@@ -48,7 +62,7 @@ flowchart LR
 **Builder**
 - Steps with any number of questions; per-type options (required, min/max, dropdown options).
 - Branch rules with AND/OR conditions, evaluated top to bottom, plus a default route
-  ("otherwise go to…") or a finish message.
+  ("otherwise go to…") or a finish message. Each branch reads back as an "In plain words" sentence.
 - Health check: dead ends, missing fallbacks, broken routes, unreachable steps, loops (with the
   loop path), steps that can never finish, rules that check deleted or not-yet-asked fields,
   mismatched operators and empty dropdowns. Each issue links to the step.
@@ -64,7 +78,8 @@ flowchart LR
   AI's explanation of what a human must decide. Shape + text, never color alone.
 - Streaming-style progress, skeleton loading, cancel, and graceful errors (including a
   "simulate a hiccup" switch in demo mode). Decisions survive a retry.
-- Bulk-accept only for high-confidence, unflagged items; uncertain items always need a person.
+- Bulk-accept only for high-confidence, unflagged items (with one-click undo); uncertain items always
+  need a person.
 - "If you sent it now…" health check, so reviewers see the consequence of rejecting a step.
 - Provenance travels into the builder: edited/accepted items keep their clause links.
 

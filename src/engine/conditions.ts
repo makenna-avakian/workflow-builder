@@ -147,10 +147,13 @@ function formatValue(field: Field | undefined, value: ConditionValue | undefined
   return typeof value === 'string' ? `“${value}”` : String(value);
 }
 
-/** Plain-English rendering, e.g. `Number of employees is at least 50`. */
+/**
+ * Plain-English rendering, e.g. `“Number of employees” is at least 50`. Question
+ * labels are quoted because they're often full questions ("How many…?").
+ */
 export function describeCondition(condition: Condition, fields: Map<string, { field: Field }>): string {
   const field = fields.get(condition.fieldId)?.field;
-  const name = field?.label ?? 'an unknown field';
+  const name = field ? `“${field.label || 'Untitled question'}”` : 'a removed question';
   const op = OPERATOR_LABELS[condition.operator];
   if (!operatorNeedsValue(condition.operator)) return `${name} ${op}`;
   return `${name} ${op} ${formatValue(field, condition.value)}`;

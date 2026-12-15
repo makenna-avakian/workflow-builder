@@ -58,6 +58,16 @@ describe('validateWorkflow', () => {
       expect(broken).toHaveLength(2);
       expect(broken.some((i) => i.ruleId === 'r')).toBe(true);
     });
+
+    it('reports a broken link once, without cascading "nobody can finish" errors upstream', () => {
+      // Mid-review, a step that isn't accepted yet looks exactly like a deleted one.
+      const wf = makeWorkflow([
+        makeStep('a', { fields: [makeField('f')], defaultNext: go('b') }),
+        makeStep('b', { fields: [makeField('g')], defaultNext: go('not-accepted-yet') }),
+      ]);
+      expect(codes(wf)).toEqual(['broken-link']);
+      expect(validateWorkflow(wf)[0].stepIds).toEqual(['b']);
+    });
   });
 
   describe('unreachable steps', () => {

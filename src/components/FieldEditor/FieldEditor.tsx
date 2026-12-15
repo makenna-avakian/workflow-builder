@@ -60,7 +60,7 @@ export function FieldEditor({ field, onChange, onRemove, onMoveUp, onMoveDown, s
       <div className="field-editor__header">
         <h4 id={`${id}-heading`} className="field-editor__title">
           <span className="chip">{FIELD_TYPE_LABELS[field.type]}</span>
-          <span className="field-editor__name">{field.label || 'Untitled field'}</span>
+          <span className="field-editor__name">{field.label || 'Untitled question'}</span>
         </h4>
         {sourceLabel && <span className="chip chip--accent">from {sourceLabel}</span>}
         <div className="row field-editor__actions">
@@ -75,7 +75,7 @@ export function FieldEditor({ field, onChange, onRemove, onMoveUp, onMoveDown, s
             </button>
           )}
           {onRemove && (
-            <button type="button" className="btn btn--danger btn--small" onClick={onRemove} aria-label={`Remove field “${field.label}”`}>
+            <button type="button" className="btn btn--danger btn--small" onClick={onRemove} aria-label={`Remove question “${field.label}”`}>
               Remove
             </button>
           )}

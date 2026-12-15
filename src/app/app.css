@@ -61,9 +61,19 @@
   font-size: var(--text-sm);
 }
 .app-header__links a,
-.app-footer a {
+.app-footer a,
+.app-header__link-button {
   color: var(--color-primary);
   font-weight: 600;
+}
+.app-header__link-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 .app-main {
   padding: var(--space-4) var(--space-5) var(--space-6);
@@ -389,4 +399,86 @@
   flex-direction: column;
   gap: var(--space-3);
   border: 2px solid var(--color-primary);
+}
+
+.draft__bulk-done {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-success-soft);
+}
+.draft__bulk-done .hint {
+  margin: 0;
+  min-width: 14rem;
+}
+
+/* ---------- First-run welcome ---------- */
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-4);
+  border: 2px solid var(--color-primary);
+}
+.welcome__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.welcome__intro p {
+  margin: 0;
+}
+.welcome__heading {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+.welcome__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.welcome__step {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+.welcome__step-number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+.welcome__actions {
+  grid-column: 1 / -1;
+}
+@media (max-width: 52rem) {
+  .welcome {
+    grid-template-columns: 1fr;
+  }
+}
+
+.banner--success {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+}
+.banner--success strong {
+  color: var(--color-success);
+}
+.banner--success p {
+  margin: 0;
+}
+.builder__preview:focus {
+  outline: none;
+}
+.builder__preview:focus-visible {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-lg);
 }

@@ -37,6 +37,8 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [clauseFilter, setClauseFilter] = useState<string | null>(null);
   const [listFilter, setListFilter] = useState<ListFilter>('all');
+  /** Decisions as they were just before a bulk accept, so it can be undone in one click. */
+  const [bulkUndo, setBulkUndo] = useState<{ before: Decisions; count: number } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const documentIdRef = useRef<string | null>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -59,6 +61,7 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
     setDraft(null);
     setActiveItemId(null);
     setClauseFilter(null);
+    setBulkUndo(null);
     setStatusMessage('Warming up…');
     const title = SAMPLE_REGULATIONS.find((s) => s.id === sampleId && s.text === text)?.title;
     let gotDocument = sourceDoc !== null;
@@ -104,7 +107,10 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
   const cancel = () => abortRef.current?.abort();
 
   const startOver = () => {
+    const decided = Object.values(decisions).filter((d) => d !== undefined && d.status !== 'pending').length;
+    if (decided > 0 && !window.confirm(`Start over with different text? Your ${decided} review decision${decided === 1 ? '' : 's'} will be cleared.`)) return;
     abortRef.current?.abort();
+    setBulkUndo(null);
     setPhase('idle');
     setSourceDoc(null);
     setItems([]);
@@ -307,6 +313,13 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
             {(items.length > 0 || phase === 'drafting') && <span className="chip chip--accent">{workingDraft?.providerLabel ?? provider.label}</span>}
           </div>
 
+          {items.length > 0 && (
+            <p className="hint">
+              Accept, edit or reject each item. Nothing reaches the builder without your OK. Use <strong>Show in source</strong> to check an
+              item against the clause it came from.
+            </p>
+          )}
+
           <p className="visually-hidden" role="status" aria-live="polite">
             {phase === 'drafting' ? `${statusMessage} ${items.length} items so far.` : phase === 'ready' ? `Draft ready with ${items.length} items to review.` : ''}
           </p>
@@ -403,12 +416,39 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
                   type="button"
                   className="btn btn--small"
                   disabled={confidentPending === 0 || !workingDraft}
-                  onClick={() => workingDraft && setDecisions(acceptAllConfident(workingDraft, decisions))}
+                  onClick={() => {
+                    if (!workingDraft) return;
+                    setBulkUndo({ before: decisions, count: confidentPending });
+                    setDecisions(acceptAllConfident(workingDraft, decisions));
+                  }}
                 >
-                  Accept {confidentPending} high-confidence
+                  {confidentPending > 0 ? `Accept all ${confidentPending} high-confidence` : 'No high-confidence items left'}
                 </button>
               </div>
-              <p className="hint">Bulk accept skips anything flagged or below 85% confidence. Those always need you.</p>
+              {bulkUndo ? (
+                <div className="row draft__bulk-done" role="status">
+                  <p className="hint spacer">
+                    <strong>Accepted {bulkUndo.count} high-confidence items.</strong> Everything flagged or less certain is still waiting for you.
+                  </p>
+                  {progress.pending > 0 && listFilter !== 'pending' && (
+                    <button type="button" className="btn btn--small btn--primary" onClick={() => setListFilter('pending')}>
+                      Show the {progress.pending} still waiting
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn--small btn--ghost"
+                    onClick={() => {
+                      setDecisions(bulkUndo.before);
+                      setBulkUndo(null);
+                    }}
+                  >
+                    Undo bulk accept
+                  </button>
+                </div>
+              ) : (
+                <p className="hint">Bulk accept skips anything flagged or below 85% confidence. Those always need a person.</p>
+              )}
             </div>
           )}
 
@@ -418,7 +458,10 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
                 <DraftReviewItem
                   item={item}
                   decision={decisionFor(decisions, item.id)}
-                  onDecide={(decision) => setDecisions((prev) => ({ ...prev, [item.id]: decision }))}
+                  onDecide={(decision) => {
+                    setBulkUndo(null);
+                    setDecisions((prev) => ({ ...prev, [item.id]: decision }));
+                  }}
                   isActive={activeItemId === item.id}
                   onActivate={() => setActiveItemId((current) => (current === item.id ? null : item.id))}
                   clauseLabel={clauseLabel}
@@ -447,11 +490,20 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
               {assembled.skipped.length > 0 && (
                 <p className="hint">
                   {assembled.skipped.length} accepted item{assembled.skipped.length === 1 ? '' : 's'} can’t be placed because{' '}
-                  {assembled.skipped.length === 1 ? 'its' : 'their'} step was rejected.
+                  {assembled.skipped.length === 1 ? 'its' : 'their'} step isn’t accepted
+                  {progress && progress.pending > 0 ? ' (yet)' : ''}.
                 </p>
               )}
               {assembled.workflow.steps.length > 0 && (
-                <ValidationPanel heading="If you sent it now…" issues={assembledIssues} />
+                <>
+                  {progress && progress.pending > 0 && assembledIssues.some((i) => i.severity !== 'info') && (
+                    <p className="hint">
+                      This check only counts what you’ve accepted so far, so routes to steps still waiting for review show up as problems.
+                      Most clear up as you finish reviewing.
+                    </p>
+                  )}
+                  <ValidationPanel heading="If you sent it now…" issues={assembledIssues} />
+                </>
               )}
               <div className="row">
                 <button
@@ -461,7 +513,7 @@ export function DraftView({ onSendToBuilder }: DraftViewProps) {
                   aria-describedby={`${id}-send-hint`}
                   onClick={() => assembled && onSendToBuilder(assembled.workflow)}
                 >
-                  Send {assembled.includedItemIds.length} items to the builder
+                  Send {assembled.includedItemIds.length} accepted items to the builder
                 </button>
               </div>
               <p id={`${id}-send-hint`} className="hint">

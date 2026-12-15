@@ -67,7 +67,7 @@ export class SampleDraftProvider implements DraftProvider {
 
     const document = sampleDocument(sample);
     yield { type: 'document', document };
-    yield { type: 'status', message: `Found ${document.clauses.length} clauses. Drafting steps, fields and rules…` };
+    yield { type: 'status', message: `Found ${document.clauses.length} clauses. Drafting steps, questions and branches…` };
     await sleep(this.delayMs * 2, signal);
 
     let emitted = 0;

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { BranchRule, Field, SourceDocument, Step, StepTarget, Workflow } from '../../engine';
-import { createId } from '../../engine';
+import { createId, describeGroup, describeTarget } from '../../engine';
 import { ConditionBuilder } from '../ConditionBuilder/ConditionBuilder';
 import type { FieldChoice } from '../ConditionBuilder/ConditionBuilder';
 import { FieldEditor } from '../FieldEditor/FieldEditor';
@@ -101,6 +101,19 @@ export function StepEditor({ step, workflow, onChange, onDelete, sourceDocument 
     (s.id === step.id ? step : s).fields.map((field) => ({ field, stepTitle: s.id === step.id ? `${s.title || 'This step'} (this step)` : s.title || 'Untitled step' })),
   );
 
+  const fieldIndex = new Map(fieldChoices.map((c) => [c.field.id, { field: c.field }] as const));
+  const titleOf = (stepId: string) => `“${workflow.steps.find((s) => s.id === stepId)?.title || 'Untitled step'}”`;
+  /** One plain-English sentence per branch, so admins can sanity-check the logic without decoding dropdowns. */
+  const ruleSentence = (rule: BranchRule) => {
+    const goTo =
+      rule.goTo.kind === 'end'
+        ? `finish the workflow${rule.goTo.outcome ? ` (“${rule.goTo.outcome}”)` : ''}`
+        : `go to ${describeTarget(rule.goTo, titleOf)}`;
+    return rule.when.conditions.length === 0
+      ? `Always ${goTo} (no conditions yet).`
+      : `If ${describeGroup(rule.when, fieldIndex)}, ${goTo}.`;
+  };
+
   const updateField = (index: number, field: Field) => update({ fields: step.fields.map((f, i) => (i === index ? field : f)) });
   const addField = () =>
     update({ fields: [...step.fields, { id: createId('field'), label: 'New question', type: 'text' }] });
@@ -192,7 +205,10 @@ export function StepEditor({ step, workflow, onChange, onDelete, sourceDocument 
       </div>
 
       <h3 className="section-title step-editor__section">Where to next?</h3>
-      <p className="hint">Branches are checked top to bottom. The first one that matches wins.</p>
+      <p className="hint">
+        Branches send people to different steps based on their answers. They’re checked top to bottom and the first match wins. If
+        none match, people take the “otherwise” route.
+      </p>
       <ol className="step-editor__rules">
         {step.rules.map((rule, index) => (
           <li key={rule.id} className="step-editor__rule">
@@ -247,6 +263,9 @@ export function StepEditor({ step, workflow, onChange, onDelete, sourceDocument 
               onChange={(when) => updateRule(index, { ...rule, when })}
             />
             <TargetPicker label="…then go to" target={rule.goTo} workflow={workflow} onChange={(t) => t && updateRule(index, { ...rule, goTo: t })} />
+            <p className="step-editor__rule-summary">
+              <span className="step-editor__rule-summary-label">In plain words:</span> {ruleSentence(rule)}
+            </p>
           </li>
         ))}
       </ol>

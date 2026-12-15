@@ -2,9 +2,10 @@
 
 *Turning long, ambiguous rules into branching workflows people can trust*
 
-**Role:** [PLACEHOLDER: e.g. "Product lead, design and front-end engineering (solo project)"]
-**Timeline:** [PLACEHOLDER: e.g. "4 weekends, Month YYYY"]
-**Links:** [Live demo](https://makenna-avakian.github.io/workflow-builder/) · [Storybook](https://makenna-avakian.github.io/workflow-builder/storybook/) · [Code](https://github.com/makenna-avakian/workflow-builder)
+**Role:** [PLACEHOLDER: your role in one line, e.g. "Solo: product, UX and front-end engineering"]
+**Timeline:** [PLACEHOLDER: real duration and when, e.g. "4 weekends, Month YYYY"]
+**Links:** [Live demo](https://makenna-avakian.github.io/workflow-builder/) (click **Start the guided demo**; it takes a few minutes) · [Storybook](https://makenna-avakian.github.io/workflow-builder/storybook/) · [Code](https://github.com/makenna-avakian/workflow-builder)
+**Reading time:** about 7 minutes (tables skim fast). The TL;DR is enough for a first pass.
 
 > **Draft note:** This is a working draft. Everything in `[PLACEHOLDER]` brackets is where my
 > own experience, research or numbers belong. Branchling is a fictional product built as a
@@ -22,10 +23,17 @@ explores two bets:
    is a graph with conditional routes, a live preview, and a health check for dead ends,
    unreachable steps and loops.
 2. **AI should draft, humans should decide.** An AI proposes steps, questions and branches, each
-   linked to its source clause with an honest confidence level. An admin accepts, edits or
-   rejects every item before it becomes part of the workflow.
+   linked to its source clause with a confidence level and an explicit "needs review" flag. An
+   admin accepts, edits or rejects every item before it becomes part of the workflow.
 
-[PLACEHOLDER: one sentence on the outcome or what you learned, once you have it]
+**What's real and what's simulated:** the builder, branching engine, health check, review flow
+and traceability are real and tested. The public demo's AI drafts are hand-written to simulate
+a model (no API key can live on a static site), so the demo shows the *review experience*, not
+model quality. The code also includes an optional live-model path (an example backend that calls
+Claude), which isn't part of the public demo.
+
+[PLACEHOLDER: one sentence on the outcome or your biggest takeaway, e.g. what changed in your
+thinking about human review of AI output. Fill this in last.]
 
 ---
 
@@ -42,12 +50,18 @@ in; if you serve food, there's an organics step; if you have 50+ employees, name
 turn linear forms into either one giant form full of "skip if not applicable" or a pile of
 separate forms.
 
+**The pattern isn't unique to city ordinances.** Anywhere rules decide what to ask (benefits
+eligibility, permit applications, payer coverage criteria, patient intake) someone is hand-translating
+dense policy into a branching form, and someone else later has to ask "why does it ask this?".
+
 **Building workflows by hand is slow and error-prone.** Each branch is a chance to create a path
 that dead-ends, a step nobody can reach, or a loop. And once it's built, nobody can easily answer
 *"why does the form ask this?"*, because the link back to the rule lives in someone's head.
 
-[PLACEHOLDER: a short story from your own experience where a rule-to-form translation went
-wrong or took too long, with any real (non-confidential) details you can share]
+[PLACEHOLDER: 2–3 sentences from your own experience where turning rules or requirements into
+software went wrong or took too long. A strong answer names the situation, what broke (a missed
+edge case, a rework cycle, an audit question nobody could answer) and what it cost. Keep it
+non-confidential and don't name the employer.]
 
 ## Who it's for
 
@@ -57,8 +71,10 @@ wrong or took too long, with any real (non-confidential) details you can share]
 | **End user** (business owner filling the form) | Answer only what applies to them, in plain language, and know when they're done | Long forms full of irrelevant questions, legal jargon, unclear outcomes |
 | *Secondary:* reviewer / legal | Spot-check that the workflow matches the rule | No traceability from question to clause |
 
-[PLACEHOLDER: how you validated these users, e.g. "conversations with N people who build forms
-for regulated processes", or note that this is an assumption to test]
+[PLACEHOLDER: how you know this, honestly. Either "I talked to N people who build forms for
+regulated processes; the top pain was…" or "These are assumptions; the first thing I'd do is
+interview 5 compliance admins to test X." Both are fine; saying it's an assumption is better
+than implying research you didn't do.]
 
 ## Key decisions and tradeoffs
 
@@ -75,9 +91,11 @@ covered, thanks for checking!"), which is a big deal for end users.
 the graph shipped together with a **health check** that runs on every edit and explains problems
 in plain language with a jump-to-step button, plus a **live preview** to feel the result. I
 chose "first matching rule wins" over a more expressive rules engine because it's predictable and
-easy to explain in the UI ("branches are checked top to bottom").
+easy to explain in the UI ("branches are checked top to bottom"). For non-technical admins, each
+branch also reads back as an **"In plain words"** sentence.
 
-[PLACEHOLDER: anything you'd do differently, e.g. a visual graph canvas vs. the list editor]
+[PLACEHOLDER: one thing you'd do differently and why, e.g. "I'd test a visual graph canvas
+against the list editor; I chose the list because…"]
 
 ### 2. AI drafts; humans approve every item
 
@@ -90,8 +108,9 @@ review fast and decisions meaningful, and keeping the human as the approver keep
 where it belongs.
 
 **Tradeoff:** Item-by-item review is slower than "accept all". I added a **bulk accept that only
-covers high-confidence, unflagged items**, so reviewers spend their attention on the uncertain
-ones. Rejecting a step can break routes to it, so the review screen shows an **"If you sent it
+covers high-confidence, unflagged items** (with one-click undo), so reviewers spend their attention
+on the uncertain ones. The risk is rubber-stamping, so it's a metric to watch (see below), not just
+a convenience. Rejecting a step can break routes to it, so the review screen shows an **"If you sent it
 now…" health check** to make that consequence visible before sending.
 
 ### 3. Clause traceability and explicit uncertainty build trust
@@ -104,14 +123,14 @@ is shown as high / medium / low, and items the model is unsure about get a separ
 (e.g. *"'adequate space' is never defined"*).
 
 **Why:** Reviewers trust what they can verify. Traceability turns "do I believe the AI?" into
-"does this match § 6(a)?", which is a much easier question. Separating *confidence* from
+"does this match § 6(a)?", which is a much easier question, and the links travel into the
+builder so "why does the form ask this?" still has an answer months later. Separating *confidence* from
 *uncertainty notes* matters: a model can be fairly sure of its interpretation while the text
 itself is ambiguous, and the reviewer should hear about both.
 
 **Tradeoff:** Clause splitting is rule-based (§ headings and (a)/(b) sub-clauses, with a paragraph
 fallback), so oddly formatted documents get coarser clauses. That's acceptable for a first version
-because it's deterministic and testable. Provenance also travels into the builder, so the
-"why does the form ask this?" question has an answer later.
+because it's deterministic and testable.
 
 ### 4. A demo-mode provider, so the public demo is safe
 
@@ -120,35 +139,58 @@ because it's deterministic and testable. Provenance also travels into the builde
 clearly labelled "Sample AI draft (demo mode)". A second `AnthropicDraftProvider` calls a
 backend you run yourself; the API key never touches the browser.
 
-**Why:** A static GitHub Pages site can't keep a secret, and a portfolio demo shouldn't spend
-someone's API credits or send pasted text anywhere. Demo mode still exercises every UI state
-(streaming, needs-review, errors, cancel), and the interface means swapping in a real model is
-a config change, not a rewrite.
+**Why:** A static site can't keep a secret, and a portfolio demo shouldn't spend someone's API
+credits or send pasted text anywhere. Demo mode still exercises every UI state (streaming,
+needs-review, errors, cancel), and swapping in a real model is a config change, not a rewrite.
 
-**Tradeoff:** Demo mode can't draft arbitrary text, and says so with a friendly error.
-I wrote the drafts myself, so they show the *experience* of AI drafting, not model quality.
-Model quality needs its own evaluation (see below).
+**Tradeoff:** Demo mode can't draft arbitrary text (it says so with a friendly error), and because
+I wrote the drafts myself they show the *experience* of AI drafting, not model quality. That needs
+its own evaluation (see "What I'd do next").
 
 ### 5. Accessibility as a requirement, not a polish pass
 
 Keyboard-first controls, visible focus, labelled inputs, status announced via `aria-live`,
 confidence and severity shown with text and shape (never color alone), contrast-checked tokens,
-and Storybook's a11y addon on every component.
-[PLACEHOLDER: results of any manual screen-reader or keyboard testing you did]
+and Storybook's a11y addon on every component. For a form that business owners must complete,
+accessibility is a completion-rate issue, not just compliance.
+[PLACEHOLDER: what you actually tested by hand, e.g. "Completed the demo keyboard-only and with
+VoiceOver on macOS; found and fixed X." If you haven't yet, delete this line rather than claim it.]
+
+### What I deliberately left out
+
+Publishing and versioning, multi-user roles and approvals, auth, a visual graph canvas, and
+computed values (fees, date math). Each matters for a real product; none was needed to test the
+two bets above.
+
+## Risks and how the design responds
+
+| Risk | Design response | How I'd know it's working |
+| --- | --- | --- |
+| Reviewers rubber-stamp AI output | Bulk accept limited to high-confidence, unflagged items; every item needs a decision before sending | Time spent per item; acceptance rate of flagged items; post-publish corrections |
+| The model invents a requirement | Model may only cite pre-split clause ids; uncited items are dropped with a visible warning | Share of items dropped by grounding checks, per prompt version |
+| Ambiguous rule text gets a confident-looking answer | Separate "needs review" flag with the model's note on what a human must decide | Edit/reject rate on flagged vs. unflagged items |
+| A rule changes after the workflow ships | Clause links make the affected questions findable | (Next: diff-aware re-drafting) |
+| Sensitive text sent to a third party | Demo never calls a model; live mode goes through a backend you control | n/a for the prototype |
 
 ## What I'd measure
 
-| Metric | Why it matters | How I'd instrument it | Target |
-| --- | --- | --- | --- |
-| **Time to build a workflow** (rule received → published) | The core promise: faster without losing correctness | Timestamps for draft started, review finished, first publish; compare against hand-built baseline | [PLACEHOLDER] |
-| **% of AI items accepted unedited** | Draft quality; also calibration when sliced by confidence band | Review decisions per item, by confidence band and by "needs review" flag | [PLACEHOLDER] |
-| **Form completion rate** (end users) | Branching should mean fewer irrelevant questions and fewer drop-offs | Starts vs. finishes per workflow; drop-off by step | [PLACEHOLDER] |
-| Calibration: acceptance rate by confidence band | High-confidence items should really be accepted more | Same data as above | [PLACEHOLDER] |
-| Health-check issues at publish | Proxy for correctness of hand edits | Count of errors/warnings when publishing | [PLACEHOLDER] |
-| Time-to-answer "why is this question here?" | Value of traceability for audits | Usability test task | [PLACEHOLDER] |
+**North star: time from "rule received" to a correct, published workflow.** Faster only counts
+if it stays correct, so it's paired with a correctness guardrail.
 
-Guardrail metrics: rate of published workflows later corrected because of a wrong rule
-interpretation; reviewer trust (short survey) [PLACEHOLDER].
+| Metric | Why it matters | How I'd instrument it | What I'd expect if the bets are right |
+| --- | --- | --- | --- |
+| **Time to build a workflow** (rule received → published) | The core promise | Timestamps for draft started, review finished, first publish; compare against a hand-built baseline | Clearly lower than the baseline |
+| **% of AI items accepted unedited, by confidence band** | Draft quality and calibration in one view | Review decisions per item, sliced by band and by "needs review" flag | High band accepted far more often than low; flagged items edited or rejected more |
+| **Form completion rate** (end users) | Branching should mean fewer irrelevant questions and fewer drop-offs | Starts vs. finishes per workflow; drop-off by step | Higher than the linear form it replaces |
+| Health-check errors at publish | Proxy for correctness of hand edits | Count of errors/warnings when publishing | Near zero |
+| Time to answer "why is this question here?" | Value of traceability for audits | Usability test task | Seconds, not a search through the source |
+
+**Guardrails:** share of published workflows later corrected because of a wrong rule
+interpretation (should not rise as speed improves), and time spent per reviewed item (a sharp
+drop suggests rubber-stamping).
+
+[PLACEHOLDER: optional. If you want numeric targets, add one or two you can defend (e.g. a
+baseline you've seen for building a form by hand) rather than filling every row.]
 
 ## What I'd do next
 
@@ -163,13 +205,14 @@ interpretation; reviewer trust (short survey) [PLACEHOLDER].
 
 ## What I learned
 
-[PLACEHOLDER: 3–5 honest reflections, e.g. on scoping the AI to drafting only, on designing
-uncertainty states, on working as PM + designer + engineer]
+[PLACEHOLDER: 3–5 honest reflections, one or two sentences each. Strong ones show a decision
+that changed: "I started with X, noticed Y, switched to Z." Prompts: scoping the AI to drafting
+only; designing for uncertainty (confidence vs. "needs review"); what the health check taught you
+about where admins make mistakes; what you cut and why; working as PM + designer + engineer.]
 
 ## Appendix: how it's built
 
-- React 18 + TypeScript + Vite, plain CSS with a small token set. No UI kit.
-- Pure engine in `src/engine/` (schema, condition evaluation, graph validation for dead ends /
-  unreachable steps / cycles, clause splitting, review assembly) with Vitest tests.
-- Storybook 8 for every component; GitHub Actions builds the app and Storybook into a single
-  GitHub Pages deployment.
+React 18 + TypeScript + Vite with plain CSS tokens; a framework-free engine in `src/engine/`
+(conditions, graph validation, clause splitting, review assembly) covered by Vitest tests;
+Storybook for every component; GitHub Actions deploys the app and Storybook to GitHub Pages.
+Details in the [README](./README.md).
